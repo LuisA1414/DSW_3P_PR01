@@ -15,13 +15,22 @@ builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 
 //Agregar dependencias
-builder.Services.AddScoped<IMisionRepository, MisionSqlRepository>();
+// builder.Services.AddScoped<IMisionRepository, MisionSqlRepository>();
+builder.Services.AddScoped<IMisionRepository, MisionPostgreSqlRepository>();
 builder.Services.AddScoped<IMisionService, MisionService>();
 //Configuracion del SQL SERVER
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConnection")
-    )
+// builder.Services.AddDbContext<AppDbContext>(options =>
+//     options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConnection")
+//     )
+// );
+
+//Configuracion de PostgreSQL
+builder.Services.AddDbContext<PostgreSqlDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("PostgreSqlConnection"))
 );
+
+
+//Configuracion de JWT
 var jwt = builder.Configuration.GetSection("Jwt");
 var key = Convert.FromBase64String(
    jwt["Key"] ?? throw new InvalidOperationException(
@@ -95,3 +104,5 @@ app.Run();
 //dotnet tool install --global dotnet-ef --version 10.0.*
 //ef (entityframework)
 //dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version"10.0.*"
+
+//dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.*
